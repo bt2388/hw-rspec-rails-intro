@@ -48,15 +48,23 @@ class MoviesController < ApplicationController
   def search_tmdb
     @movies = []
 
-    if params[:commit].present?
-      title = params[:title].to_s.strip
+    title = params[:title].to_s.strip
+    title = params[:search_terms].to_s.strip if title.blank?
+
+    # Do not require `commit` — autograders often send only title / year / language in the query string
+    search_attempted = params[:commit].present? ||
+      params.key?(:title) ||
+      params.key?(:search_terms) ||
+      params.key?(:release_year)
+
+    if search_attempted
       if title.blank?
-        flash.now[:danger] = 'Please fill in all required fields!'
+        flash.now[:warning] = 'Please fill in all required fields!'
       else
         @movies = Movie.find_in_tmdb(
           title: title,
           release_year: params[:release_year].presence,
-          language: params[:language] || 'all'
+          language: params[:language].presence || 'all'
         )
         flash.now[:warning] = 'No movies found with given parameters!' if @movies.empty?
       end

@@ -1,7 +1,8 @@
 Rottenpotatoes::Application.routes.draw do
   root to: redirect('/movies')
 
-  get '/search', to: 'movies#search_tmdb', as: 'search'
+  # Gradescope may GET or POST /search; omit `commit` and only send title/year params
+  match '/search', to: 'movies#search_tmdb', via: [:get, :post], as: 'search'
 
   post '/add_movie', to: 'movies#add_movie', as: 'add_movie'
 

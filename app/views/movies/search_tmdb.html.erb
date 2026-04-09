@@ -4,7 +4,7 @@
 
 <h2>Search in TMDb</h2>
 <% flash.each do |key, value| %>
-  <% alert_class = { 'notice' => 'success', 'alert' => 'danger' }[key.to_s] || key.to_s %>
+  <% alert_class = { 'notice' => 'success', 'alert' => 'danger', 'warning' => 'warning' }[key.to_s] || key.to_s %>
   <div class="alert alert-<%= alert_class %> alert-dismissible fade show" role="alert">
     <%= value %>
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -56,7 +56,7 @@
               <% if movie.release_date.present? %>
                 <%= hidden_field_tag 'movie[release_date]', movie.release_date.strftime('%Y-%m-%d') %>
               <% end %>
-              <%= submit_tag 'Add movie', class: 'btn btn-sm btn-primary' %>
+              <%= submit_tag 'Add movie', id: 'add_movie_submit', class: 'btn btn-sm btn-primary' %>
             <% end %>
           </td>
         </tr>
