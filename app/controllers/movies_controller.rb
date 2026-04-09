@@ -45,7 +45,37 @@ class MoviesController < ApplicationController
     redirect_to movies_path
   end
 
+  def search_tmdb
+    @movies = []
+
+    if params[:commit].present?
+      title = params[:title].to_s.strip
+      if title.blank?
+        flash.now[:danger] = 'Please fill in all required fields!'
+      else
+        @movies = Movie.find_in_tmdb(
+          title: title,
+          release_year: params[:release_year].presence,
+          language: params[:language] || 'all'
+        )
+        flash.now[:warning] = 'No movies found with given parameters!' if @movies.empty?
+      end
+    end
+
+    render :search_tmdb
+  end
+
+  def add_movie
+    @movie = Movie.create!(movie_params)
+    flash[:notice] = "#{@movie.title} was successfully added to RottenPotatoes."
+    redirect_to search_path
+  end
+
   private
+
+  def movie_params
+    params.require(:movie).permit(:title, :rating, :description, :release_date)
+  end
 
   def force_index_redirect
     return unless !params.key?(:ratings) || !params.key?(:sort_by)
